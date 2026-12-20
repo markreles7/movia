@@ -160,3 +160,8 @@ h1{font-size:28px;letter-spacing:-1.1px}.heading{gap:13px;margin:23px 0 15px}.ca
  .sample img{height:14vw;max-height:88px}
  select{-webkit-appearance:none}
 }
+.discoveryBar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:15px 18px;background:#fff;border:1px solid var(--line);border-radius:15px}
+.discoveryBar label{cursor:pointer;gap:12px;font-size:15px}
+.discoveryBar small{display:block;font-weight:450;letter-spacing:0;margin-top:3px}
+#autoDiscover{accent-color:var(--accent);width:20px;height:20px;margin:0;cursor:pointer;flex:none}
+#discoveryTime:empty{display:none}

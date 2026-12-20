@@ -1,8 +1,8 @@
 const root = self.registration.scope
 const prefix = 'movia-web:' + root + ':'
-const current = prefix + '5'
+const current = prefix + '6'
 const files = [
-  './', 'app.js', 'account.js', 'controls.js', 'auto.js',
+  './', 'app.js', 'discovery.js', 'account.js', 'controls.js', 'auto.js',
   'providers.js', 'style.css', 'logo.svg', 'icons.svg', 'font.woff2',
   'icon192.png', 'icon512.png', 'manifest.webmanifest',
   ...['jas2','city7','cat7','o6','jel2'].map(k => 'media/' + k + '.jpg')

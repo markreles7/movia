@@ -1,3 +1,4 @@
+import {setupDiscovery} from './discovery.js'
 import {setupAccount} from './controls.js'
 import {rank} from './auto.js'
 import {models,sites,check,generate,discover} from './providers.js'
@@ -221,17 +222,7 @@ async function refresh(){
 $('#refresh').onclick=refresh
 renderModels()
 refresh()
-$('#discover').onclick=async()=>{
- $('#discover').disabled=true
- $('#info').textContent='Cerco demo attive con API per immagini e video…'
- $('#extra').replaceChildren()
- try{
-  const result=await discover()
-  $('#info').textContent=result.length?'Demo trovate: '+result.length+'. Verifica autore e condizioni prima di inviare foto.':'Nessuna altra demo verificata. Riprova più tardi.'
-  $('#extra').innerHTML=links(result)
- }catch(e){$('#info').textContent=e.message}
- finally{$('#discover').disabled=false}
-}
+const updateDiscovery=setupDiscovery($,discover,links)
 function library(action,value){
  return new Promise((resolve,reject)=>{
   const req=indexedDB.open('movia',1)
@@ -276,6 +267,7 @@ function route(){
  document.querySelectorAll('main>section').forEach(section=>section.hidden=section!==$(page))
  document.querySelectorAll('nav a').forEach(link=>link.hash===page?link.setAttribute('aria-current','page'):link.removeAttribute('aria-current'))
  document.querySelectorAll('video').forEach(v=>v.pause())
+ updateDiscovery()
  if(page==='#video')renderLibrary()
  if(page==='#servizi'&&Date.now()-checkedAt>60000)refresh()
  window.scrollTo(0,0)

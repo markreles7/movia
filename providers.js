@@ -56,28 +56,53 @@ export async function check(m){
  }catch{m.status='Non verificato'}
  return m.status
 }
-export async function discover(){
- const responses=await Promise.allSettled(['i2v','image-to-video','ltx','wan2.2'].map(q=>json(hub+'api/spaces?search='+q+'&limit=30&sort=likes&direction=-1&expand[]=runtime&expand[]=sdk&expand[]=subdomain')))
- if(responses.every(r=>r.status==='rejected'))throw Error('Ricerca non disponibile. Riprova più tardi.')
- const found=new Map()
- for(const {value} of responses)for(const d of value||[]){
-  if(!active(d)||d.sdk!=='gradio'||models.some(m=>m.id===d.id)||/nsfw|uncensored|adult|18\+/i.test(d.id))continue
-  if(!/^[a-zA-Z0-9._-]+\/[a-zA-Z0-9._-]+$/.test(d.id)||!d.subdomain||!/^[a-z0-9-]+$/.test(d.subdomain))continue
-  found.set(d.id,d)
+export async function discover(signal){
+ // Mix recent and popular results, keeping the per-visit request budget bounded.
+ const searches=[['i2v','lastModified'],['i2v','likes'],['image-to-video','likes'],
+   ['wan2.2','likes'],['ltx','likes'],['image-to-video','lastModified']]
+ async function get(url,timeout){
+  const c=new AbortController()
+  const cancel=()=>c.abort()
+  signal.throwIfAborted()
+  signal.addEventListener('abort',cancel,{once:true})
+  const timer=setTimeout(cancel,timeout)
+  try{return await json(url,{signal:c.signal,redirect:'error',referrerPolicy:'no-referrer'})}
+  finally{clearTimeout(timer);signal.removeEventListener('abort',cancel)}
  }
- const queue=[...found.values()].slice(0,24),out=[]
- const worker=async()=>{
-  while(queue.length){
+ const responses=await Promise.allSettled(searches.map(([q,sort])=>get(
+  hub+'api/spaces?search='+q+'&limit=30&sort='+sort+'&direction=-1&expand[]=runtime&expand[]=sdk&expand[]=subdomain',10000)))
+ signal.throwIfAborted()
+ const groups=responses.map(r=>r.value).filter(Array.isArray)
+ let partial=groups.length!==searches.length
+ const found=new Map(), integrated=new Set(models.map(m=>m.id.toLowerCase()))
+ for(let i=0;i<30 && found.size<24;i++){
+  for(const group of groups){
+   const d=group[i]
+   if(!d||!active(d)||d.sdk!=='gradio'||d.private||d.gated)continue
+   if(typeof d.id!=='string'||!/^[a-zA-Z0-9][a-zA-Z0-9._-]*\/[a-zA-Z0-9][a-zA-Z0-9._-]*$/.test(d.id))continue
+   if(typeof d.subdomain!=='string'||!/^[a-z0-9][a-z0-9-]{0,62}$/.test(d.subdomain))continue
+   const id=d.id.toLowerCase()
+   if(integrated.has(id)||/nsfw|uncensored|adult|18\+/i.test(id))continue
+   found.set(id,d)
+   if(found.size===24)break
+  }
+ }
+ const queue=[...found.values()],items=[]
+ async function worker(){
+  while(queue.length && !signal.aborted){
    const {id,subdomain}=queue.shift()
    try{
-    const schema=await json('https://'+subdomain+'.hf.space/gradio_api/info',{signal:AbortSignal.timeout(5000)})
-    const ok=Object.values(schema.named_endpoints).some(e=>e.parameters.some(p=>p.component==='Image')&&e.parameters.some(p=>p.component==='Textbox')&&e.returns.some(p=>p.component==='Video'))
-    if(ok)out.push([id,hub+'spaces/'+id,'Demo della community su ZeroGPU. Da aprire su Hugging Face.'])
-   }catch{}
+    const schema=await get('https://'+subdomain+'.hf.space/gradio_api/info',5000)
+    const ok=Object.values(schema.named_endpoints).some(e=>
+     e.parameters.some(p=>p.component==='Image')&&e.parameters.some(p=>p.component==='Textbox')&&
+     e.returns.some(p=>p.component==='Video'))
+    if(ok)items.push([id,hub+'spaces/'+id,'Demo della community su ZeroGPU. Da aprire su Hugging Face.'])
+   }catch{partial=true}
   }
  }
  await Promise.all(Array.from({length:4},worker))
- return out.sort()
+ signal.throwIfAborted()
+ return {items:items.sort((a,b)=>a[0].localeCompare(b[0])),partial}
 }
 async function upload(model,file,signal,signature){
  const body=new FormData()
