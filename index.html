@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' blob: https://huggingface.co https://*.hf.space; media-src 'self' blob:; img-src 'self' blob:; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#6941ef"><title>Movia — Da immagine a video</title>
+<link rel="icon" href="logo.svg"><link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="style.css"><link rel="preload" href="font.woff2" as="font" type="font/woff2" crossorigin>
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<header><div class="wrap bar">
+<a class="logo" href="#crea"><img width="37" height="37" src="logo.svg" alt="">Movia</a>
+<nav>
+<a href="#crea" aria-current="page"><i data-i="WandSparkles"></i>Crea</a>
+<a href="#servizi"><i data-i="Layers3"></i>Servizi</a>
+<a href="#video"><i data-i="Clapperboard"></i>I miei video</a>
+</nav>
+<div class="tools"><button id="account"><i data-i="KeyRound"></i><span id="accountName">Accedi</span></button><button id="guide" aria-label="Guida"><i data-i="CircleHelp"></i><span>Guida</span></button><button id="install" class="outline" aria-label="Installa app"><i data-i="Download"></i><span>Installa app</span></button></div>
+</div></header>
+<main class="wrap">
+<section id="crea">
+<div class="heading"><div><h1>Da immagine a video</h1><p>Carica una foto e descrivi il movimento che vuoi creare.</p></div>
+<a class="availability" href="#servizi"><span class="dot"></span><span class="online">Verifica modelli</span><i data-i="ChevronRight"></i></a></div>
+<div class="studio">
+<form class="card" id="form">
+<fieldset id="inputs">
+<div>
+<div class="label"><label for="file"><i data-i="Image"></i>Immagine di riferimento</label><button type="button" class="text" id="remove" hidden>Rimuovi</button></div>
+<input hidden id="file" type="file" accept="image/jpeg,image/png,image/webp">
+<button type="button" id="drop">
+<span id="upload"><span class="uploadIcon"><i data-i="CloudUpload"></i></span><strong>Carica un’immagine</strong><small>JPG, PNG o WebP · Max 10 MB</small></span>
+<img hidden id="thumb" alt="Foto selezionata"><span hidden id="change">Cambia foto</span>
+</button>
+</div>
+<div id="second" hidden><label for="end">Fotogramma finale</label><input id="end" type="file" accept="image/jpeg,image/png,image/webp"></div>
+<div>
+<div class="label"><label for="prompt"><i data-i="Type"></i>Movimento</label><button class="text" id="suggest" type="button"><i data-i="Dices"></i>Suggerisci</button></div>
+<div class="prompt"><textarea id="prompt" maxlength="800" placeholder="Es. La camera avanza lentamente, il vento muove le foglie e la luce cambia…"></textarea><div id="count">0 / 800</div></div>
+</div>
+<div class="fields">
+<div><label for="model"><i data-i="Box"></i>Modello AI</label>
+<div class="select"><select id="model"></select><i data-i="ChevronDown"></i></div></div>
+<div><label for="duration"><i data-i="Timer"></i>Durata</label>
+<div class="select"><select id="duration"><option value="2">2 sec</option><option value="3" selected>3 sec</option><option value="4">4 sec</option><option value="5">5 sec</option></select><i data-i="ChevronDown"></i></div></div>
+</div>
+<div class="recommend"><span id="choice" aria-live="polite"></span><button type="button" class="text" id="addEnd">+ Foto finale</button></div>
+<button class="primary" id="generate"><i data-i="Sparkles"></i>Genera video</button>
+</fieldset>
+<div class="privacy"><i data-i="ShieldCheck"></i><span>Foto e testo solo alla demo scelta su <a id="source" target="_blank" rel="noopener noreferrer">Hugging Face</a></span></div>
+<div id="feedback" role="status" hidden></div>
+</form>
+<div class="card showcase">
+<div class="label"><h2><i data-i="MonitorPlay"></i>Anteprima</h2><button class="text" id="use"><i data-i="Plus"></i>Usa esempio</button><a class="text" id="save" download hidden><i data-i="Download"></i>Scarica MP4</a></div>
+<div id="player">
+<video id="screen" playsinline preload="metadata" poster="media/jas2.jpg" src="media/jas2.mp4"></video>
+<span class="badge" id="badge">Esempio</span>
+<button id="play" aria-label="Riproduci"><i data-i="Play"></i></button>
+<div class="controls">
+<button id="toggle" aria-label="Riproduci"><i data-i="Play"></i></button><span id="time">0:00 / 0:05</span>
+<input id="seek" aria-label="Posizione" type="range" min="0" max="1000" value="0">
+<button id="audio" aria-label="Disattiva audio"><i data-i="Volume2"></i></button>
+<button id="full" aria-label="Schermo intero"><i data-i="Maximize"></i></button>
+</div>
+</div>
+<div class="samples"><h3>Esplora gli esempi</h3><div id="gallery"></div></div>
+</div>
+</div>
+</section>
+<section id="servizi" hidden>
+<div class="heading"><div><h1>Servizi</h1><p>Verifica i modelli disponibili o prova altri siti con crediti gratuiti.</p></div>
+<button class="outline" id="refresh"><i data-i="RefreshCw"></i>Aggiorna</button></div>
+<div class="sectionTitle"><h2>Modelli integrati</h2><small id="checked"></small></div>
+<p class="hint">ZeroGPU condivide la quota tra i modelli. Lo stato online indica che l’API risponde. Tempi di attesa e quota residua dipendono da Hugging Face. <a href="https://huggingface.co/docs/hub/spaces-zerogpu#usage-tiers" target="_blank" rel="noreferrer">Vedi limiti</a></p>
+<div class="list" id="models"></div>
+<h2>Prove su altri siti</h2><p class="hint">Apri il sito e carica lì la foto. Verifica i crediti prima di procedere. I piani gratuiti e i modelli inclusi possono cambiare.</p>
+<div class="list" id="sites"></div>
+<div class="sectionTitle"><h2>Altre demo Hugging Face</h2><button class="outline" id="discover"><i data-i="Search"></i>Cerca demo</button></div>
+<p id="info" class="hint" role="status">Cerca demo pubbliche ZeroGPU con ingresso immagine e uscita video. Prima di caricare una foto verifica l’autore e le condizioni del servizio.</p>
+<div class="list" id="extra"></div>
+</section>
+<section id="video" hidden>
+<div class="heading"><div><h1>I miei video</h1><p>I video generati restano in questo browser. Scaricali per conservarne una copia.</p></div></div>
+<div id="library"></div>
+</section>
+</main>
+<dialog id="dialog"><div class="label"><h2 id="modalTitle"></h2><button aria-label="Chiudi" id="close"><i data-i="X"></i></button></div><div id="content"></div></dialog>
+<div id="toast" role="status" hidden></div>
+</body></html>
