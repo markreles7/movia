@@ -71,8 +71,8 @@
 <section id="servizi" hidden>
 <div class="heading"><div><h1>Servizi</h1><p>Verifica i modelli disponibili o prova altri siti con crediti gratuiti.</p></div>
 <button class="outline" id="refresh"><i data-i="RefreshCw"></i>Aggiorna</button></div>
-<div class="sectionTitle"><h2>Modelli integrati</h2><small id="checked"></small></div>
-<p class="hint">ZeroGPU condivide la quota tra i modelli. Lo stato online indica che l’API risponde. Tempi di attesa e quota residua dipendono da Hugging Face. <a href="https://huggingface.co/docs/hub/spaces-zerogpu#usage-tiers" target="_blank" rel="noreferrer">Vedi limiti</a></p>
+<div class="sectionTitle"><h2>Modelli integrati</h2><small id="checked" role="status"></small></div>
+<p class="hint">Controllo ogni 2 minuti mentre Servizi è visibile. La risposta API misura il tempo di connessione e lettura dei dati dal tuo dispositivo. La coda indica le richieste in attesa segnalate dalla demo. Anche con coda vuota potresti dover attendere una GPU. La quota ZeroGPU è condivisa. <a href="https://huggingface.co/docs/hub/spaces-zerogpu#usage-tiers" target="_blank" rel="noreferrer">Vedi limiti</a></p>
 <div class="list" id="models"></div>
 <h2>Prove su altri siti</h2><p class="hint">Apri il sito e carica lì la foto. Verifica i crediti prima di procedere. I piani gratuiti e i modelli inclusi possono cambiare.</p>
 <div class="list" id="sites"></div>

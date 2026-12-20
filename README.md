@@ -12,6 +12,12 @@ Webapp in italiano per trasformare una foto in un breve video usando le demo pub
 
 Per una transizione tra due immagini usa **+ Foto finale**. La pagina **Servizi** consente di controllare le API o cercare altre demo. Lo stato online non garantisce una GPU libera. La [quota ZeroGPU](https://huggingface.co/docs/hub/spaces-zerogpu#usage-tiers) è condivisa tra le demo e può esaurirsi anche dopo una sola richiesta.
 
+## Monitoraggio dei servizi
+
+In **Servizi** ogni modello integrato mostra lo stato della demo, il tempo in millisecondi per leggere la sua API Gradio e il numero di richieste in coda segnalato da Gradio. Premi **Aggiorna** per ripetere il controllo. L’aggiornamento periodico avviene ogni due minuti mentre la sezione è visibile, con connessione disponibile e senza generazioni in corso.
+
+I tempi dipendono anche dalla rete del dispositivo. La coda è quella dichiarata dalla demo al momento del controllo. Zero richieste non garantiscono l’accesso immediato alla GPU. Quando il servizio non comunica un numero valido appare **Non disponibile**. La lettura non avvia una generazione e non usa il token personale.
+
 ## Ricerca automatica
 
 In [Servizi](https://markreles7.github.io/movia/#servizi) Movia cerca demo pubbliche ZeroGPU all’apertura e ogni 15 minuti mentre la sezione è visibile. Controlla fino a 24 candidati per ciclo tra quelli popolari e aggiornati di recente. Verifica le interfacce pubbliche senza inviare foto o token. Per limitare il traffico puoi disattivare la ricerca automatica e usare **Cerca ora**. Le demo trovate si aprono sul sito del gestore e non entrano nella selezione AUTO.
@@ -33,6 +39,6 @@ Gli esempi sono estratti di riprese di repertorio con regolazioni di colore. Il 
 - [Lago](https://www.pexels.com/video/20625752/), [Tokyo](https://www.pexels.com/video/17981480/), [Tigre](https://www.pexels.com/video/11038949/), [Tramonto](https://www.pexels.com/video/40384201/), [Oceano](https://www.pexels.com/video/3297379/) su [licenza Pexels](https://www.pexels.com/license/).
 - [DM Sans](font-license.txt) e [icone Lucide](icons-license.txt).
 
-## Test della ricerca automatica
+## Test dei servizi
 
-Con il server locale sulla porta 3000 e Playwright con Chromium disponibile, esegui `node tests/discovery.cjs`. Puoi indicare il percorso del browser con `CHROMIUM_PATH`. Il test simula le risposte della ricerca, il passaggio dei 15 minuti e la perdita di rete.
+Con il server locale sulla porta 3000 e Playwright con Chromium disponibile, esegui `node tests/discovery.cjs` e `node tests/monitor.cjs`. Puoi indicare il percorso del browser con `CHROMIUM_PATH`. I test simulano la ricerca, le risposte delle code, lo scorrere del tempo e la perdita di rete.

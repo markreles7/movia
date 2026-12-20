@@ -1,7 +1,7 @@
 import {setupDiscovery} from './discovery.js'
 import {setupAccount} from './controls.js'
 import {rank} from './auto.js'
-import {models,sites,check,generate,discover} from './providers.js'
+import {models,sites,check,checkQueue,generate,discover} from './providers.js'
 const $=s=>document.querySelector(s)
 const icon=k=>'<svg aria-hidden="true"><use href="icons.svg#'+k+'"/></svg>'
 document.querySelectorAll('[data-i]').forEach(i=>i.outerHTML=icon(i.dataset.i))
@@ -196,32 +196,79 @@ $('#addEnd').onclick=()=>{
 model.onchange=changed
 $('#duration').onchange=changed
 changed()
+const cards=$('#models')
+cards.innerHTML=models.map((m,i)=>`<article class="card">
+ <div class="label"><h3>${m.name}</h3><span class="status"></span></div>
+ <p class="hint">${m.desc}</p>
+ <dl class="metrics">
+   <div><dt>Risposta API</dt><dd class="latency"></dd></div>
+   <div><dt>Coda Gradio</dt><dd class="queue"></dd></div>
+ </dl>
+ <div class="actions"><button class="outline" data-pick="${i}">Usa modello</button>${external(m.url,'Apri demo')}</div>
+</article>`).join('')
 function renderModels(){
  if(!$('#inputs').disabled)updateChoice()
- $('#models').innerHTML=models.map((m,i)=>'<article class="card"><div class="label"><h3>'+m.name+'</h3><span class="status '+(m.status==='Online'?'ok':'')+'">'+m.status+'</span></div><p class="hint">'+m.desc+'</p><div class="actions"><button class="outline" data-pick="'+i+'">Usa modello</button>'+external(m.url,'Apri demo')+'</div></article>').join('')
+ models.forEach((m,i)=>{
+  const card=cards.children[i]
+  const status=card.querySelector('.status')
+  const online=m.status==='Online'
+  status.textContent=m.status
+  status.classList.toggle('ok',online)
+  const missing=m.status==='Verifica…'?'Verifica…':'Non disponibile'
+  card.querySelector('.latency').textContent=m.responseMs==null?missing:m.responseMs+' ms'
+  card.querySelector('.queue').textContent=online && m.queueSize!=null?
+   m.queueSize+(m.queueSize===1?' richiesta':' richieste'):missing
+ })
  const n=models.filter(m=>m.status==='Online').length
  $('.availability').classList.toggle('live',!!n)
  $('.online').textContent=n?(n===1?'1 modello online':n+' modelli online'):'Verifica modelli'
 }
-$('#models').onclick=e=>{
+cards.onclick=e=>{
  const i=e.target.dataset.pick
  if(i===undefined)return
  if(busy)return toast('Attendi la fine della generazione.')
  model.value=i;changed();location.hash='crea'
 }
-let checkedAt=0
-async function refresh(){
- if($('#refresh').disabled)return
+const monitorInterval=120000
+let checkedAt=0, queuesAt=0, monitorTimer, refreshing=false, busy=false
+const monitoring=()=>!document.hidden && !$('#servizi').hidden
+function scheduleMonitor(){
+ clearTimeout(monitorTimer)
+ if(refreshing||!monitoring()||busy||!navigator.onLine)return
+ const remaining=Math.min(checkedAt,queuesAt)+monitorInterval-Date.now()
+ if(remaining<=0)refresh()
+ else monitorTimer=setTimeout(scheduleMonitor,remaining)
+}
+async function refresh(force=false){
+ if(refreshing)return
+ clearTimeout(monitorTimer)
+ if(!navigator.onLine){
+  $('#checked').textContent='Offline · dati non aggiornati'
+  return
+ }
+ refreshing=true
  $('#refresh').disabled=true
  $('#checked').textContent='Verifica in corso…'
- await Promise.all(models.map(async m=>{await check(m);renderModels()}))
- checkedAt=Date.now()
- $('#checked').textContent='Controllo delle '+new Date().toLocaleTimeString('it-IT')
- $('#refresh').disabled=false
+ try{
+  if(force||!checkedAt||Date.now()-checkedAt>=monitorInterval){
+   await Promise.all(models.map(async m=>{await check(m);renderModels()}))
+   checkedAt=Date.now()
+   queuesAt=0
+  }
+  if(monitoring()&&navigator.onLine){
+   await Promise.all(models.map(async m=>{await checkQueue(m);renderModels()}))
+   queuesAt=Date.now()
+  }
+  $('#checked').textContent=navigator.onLine?
+   'Ultimo controllo · '+new Date(queuesAt||checkedAt).toLocaleTimeString('it-IT'):'Offline · dati non aggiornati'
+ }finally{
+  refreshing=false
+  $('#refresh').disabled=false
+  scheduleMonitor()
+ }
 }
-$('#refresh').onclick=refresh
+$('#refresh').onclick=()=>refresh(true)
 renderModels()
-refresh()
 const updateDiscovery=setupDiscovery($,discover,links)
 function library(action,value){
  return new Promise((resolve,reject)=>{
@@ -269,15 +316,22 @@ function route(){
  document.querySelectorAll('video').forEach(v=>v.pause())
  updateDiscovery()
  if(page==='#video')renderLibrary()
- if(page==='#servizi'&&Date.now()-checkedAt>60000)refresh()
+ scheduleMonitor()
  window.scrollTo(0,0)
 }
 window.onhashchange=route
 route()
-let busy=false
+if(!monitoring())refresh()
 document.addEventListener('visibilitychange',()=>{
- if(!document.hidden&&!busy&&Date.now()-checkedAt>120000)refresh()
+ if(!document.hidden&&!busy&&Date.now()-checkedAt>=monitorInterval)refresh()
+ else scheduleMonitor()
 })
+window.addEventListener('offline',()=>{
+ clearTimeout(monitorTimer)
+ $('#checked').textContent='Offline · dati non aggiornati'
+ checkedAt=queuesAt=0
+})
+window.addEventListener('online',()=>{if(!document.hidden)refresh(true)})
 
 const feedback=$('#feedback')
 $('#form').onsubmit=async e=>{
@@ -288,7 +342,7 @@ $('#form').onsubmit=async e=>{
  if(!photo){toast('Prima carica una foto o usa un esempio.');$('#drop').focus();return}
  if(!m){
   toast('Nessuna demo compatibile verificata. Aggiorno lo stato dei modelli.')
-  refresh()
+  refresh(true)
   return
  }
  if(m.two&&!$('#end').files.length){toast('Scegli anche la foto finale.');$('#end').focus();return}
@@ -345,7 +399,9 @@ $('#form').onsubmit=async e=>{
   clearTimeout(timeout);clearInterval(ticker)
   busy=$('#account').disabled=$('#inputs').disabled=$('#use').disabled=false
   $('#generate').innerHTML=icon('Sparkles')+'Genera video'
+  queuesAt=0
   renderModels()
+  scheduleMonitor()
  }
 }
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{})

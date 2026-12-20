@@ -46,15 +46,33 @@ const read = async (url,options={})=>{
 async function json(url,o){return (await read(url,o)).json()}
 const active=d=>d.runtime?.stage==='RUNNING' && d.runtime?.hardware?.current?.startsWith('zero-')
 export async function check(m){
+ m.responseMs=null
+ m.queueSize=null
  try{
   const d=await json(hub+'api/spaces/'+m.id)
   if(!active(d))return m.status=d.runtime?.stage==='SLEEPING'?'In pausa':'Non attivo'
   if(d.host+'/gradio_api'!==m.api)return m.status='Indirizzo cambiato'
+  const start=performance.now()
   const schema=await json(m.api+'/info')
+  m.responseMs=Math.round(performance.now()-start)
   const call=schema.named_endpoints['/'+m.endpoint]
   m.status=call?.parameters.map(x=>x.parameter_name).join()===m.parameters.join() && call.returns[0]?.component==='Video'?'Online':'API cambiata'
  }catch{m.status='Non verificato'}
  return m.status
+}
+// Queue telemetry is optional and must never block generation.
+export async function checkQueue(m){
+ m.queueSize=null
+ if(m.status!=='Online')return
+ try{
+  const result=await json(m.api+'/queue/status',{
+   signal:AbortSignal.timeout(5000),redirect:'error',referrerPolicy:'no-referrer'
+  })
+  const size=result?.queue_size
+  if(Number.isSafeInteger(size)&&size>=0)m.queueSize=size
+ }catch{
+  // Missing telemetry is distinct from an empty queue.
+ }
 }
 export async function discover(signal){
  // Mix recent and popular results, keeping the per-visit request budget bounded.
