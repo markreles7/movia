@@ -175,3 +175,17 @@ h1{font-size:28px;letter-spacing:-1.1px}.heading{gap:13px;margin:23px 0 15px}.ca
 .metrics dt{color:#62677e;font-size:12px}
 .metrics dd{font-size:15px;line-height:1.35;font-weight:650;font-variant-numeric:tabular-nums;margin:4px 0 0}
 @media(max-width:1020px){#models .actions{flex-wrap:wrap}.metrics div{padding:0 9px}}
+.promptTools{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:3px}
+.promptTools .text{padding:5px 0}
+#translation{width:min(92vw,480px);max-height:90vh;overflow-y:auto;line-height:1.55}
+#translation h3,#translation label{margin:17px 0 7px;font-size:15px}
+#italianText{background:#f7f8fc;max-height:20vh;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;border-radius:12px;padding:12px;font-size:14px}
+#translationStatus:not(:empty){margin:14px 0 9px;color:#5843a8;font-weight:600;font-size:14px}
+#consent{font-size:14px;color:#51576d}
+#consent a{display:inline-block;margin-top:9px;color:var(--accent);text-decoration:underline}
+#englishText{height:136px;padding:11px;border:1px solid #b6a7fc;border-radius:12px;font-size:16px}
+#translationCount{display:block;text-align:right;margin-top:4px}
+#translation .primary{width:100%;margin-top:16px;padding:8px;font-size:15px}
+#cancelTranslation{margin:8px auto 0;padding:8px 18px;font-size:14px}
+#translation button:disabled{opacity:.55;cursor:default}
+@media(max-width:500px){#translation{padding:19px}.promptTools .text{font-size:12px}}

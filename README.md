@@ -12,6 +12,14 @@ Webapp in italiano per trasformare una foto in un breve video usando le demo pub
 
 Per una transizione tra due immagini usa **+ Foto finale**. La pagina **Servizi** consente di controllare le API o cercare altre demo. Lo stato online non garantisce una GPU libera. La [quota ZeroGPU](https://huggingface.co/docs/hub/spaces-zerogpu#usage-tiers) è condivisa tra le demo e può esaurirsi anche dopo una sola richiesta.
 
+## Traduzione dall’italiano all’inglese
+
+Nel campo **Movimento** scrivi il testo italiano e tocca **Traduci in inglese**. Se il browser ha già il traduttore locale per questa coppia di lingue, lo usa sul dispositivo. In alternativa puoi scegliere **Invia a MyMemory e traduci**. Controlla la proposta, modificala se necessario e tocca **Usa il testo inglese**. La traduzione non avvia la generazione del video.
+
+**Annulla** lascia il prompt invariato. Dopo aver applicato l’inglese puoi scegliere **Ripristina originale**. L’originale resta in memoria per il prompt corrente, finché non cambi esempio, scegli un suggerimento o ricarichi la pagina. La libreria conserva il testo usato per il video.
+
+La traduzione online è facoltativa. Solo dopo la conferma il browser invia il testo a MyMemory tramite HTTPS, senza foto o credenziali Hugging Face. Il servizio dichiara di conservare a lungo i testi ricevuti. Evita dati personali o riservati. I prompt lunghi vengono divisi in segmenti fino a 500 byte. L’uso anonimo è soggetto alla quota del servizio, attualmente 5.000 caratteri al giorno. Consulta [condizioni e privacy](https://mymemory.translated.net/terms-and-conditions) e [limiti](https://mymemory.translated.net/doc/usagelimits.php).
+
 ## Monitoraggio dei servizi
 
 In **Servizi** ogni modello integrato mostra lo stato della demo, il tempo in millisecondi per leggere la sua API Gradio e il numero di richieste in coda segnalato da Gradio. Premi **Aggiorna** per ripetere il controllo. L’aggiornamento periodico avviene ogni due minuti mentre la sezione è visibile, con connessione disponibile e senza generazioni in corso.
@@ -41,4 +49,4 @@ Gli esempi sono estratti di riprese di repertorio con regolazioni di colore. Il 
 
 ## Test dei servizi
 
-Con il server locale sulla porta 3000 e Playwright con Chromium disponibile, esegui `node tests/discovery.cjs` e `node tests/monitor.cjs`. Puoi indicare il percorso del browser con `CHROMIUM_PATH`. I test simulano la ricerca, le risposte delle code, lo scorrere del tempo e la perdita di rete.
+Con il server locale sulla porta 3000 e Playwright con Chromium disponibile, esegui `node tests/discovery.cjs`, `node tests/monitor.cjs` e `node tests/translation.cjs`. Puoi indicare il percorso del browser con `CHROMIUM_PATH`. I test simulano la ricerca, le risposte delle code, lo scorrere del tempo e la perdita di rete. Il test di traduzione simula entrambe le modalità e controlla consenso, annullamento, limiti e ripristino.

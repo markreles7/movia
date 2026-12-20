@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' blob: https://huggingface.co https://*.hf.space; media-src 'self' blob:; img-src 'self' blob:; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' blob: https://huggingface.co https://*.hf.space https://api.mymemory.translated.net; media-src 'self' blob:; img-src 'self' blob:; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#6941ef"><title>Movia — Da immagine a video</title>
 <link rel="icon" href="logo.svg"><link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="style.css"><link rel="preload" href="font.woff2" as="font" type="font/woff2" crossorigin>
@@ -37,7 +37,10 @@
 <div id="second" hidden><label for="end">Fotogramma finale</label><input id="end" type="file" accept="image/jpeg,image/png,image/webp"></div>
 <div>
 <div class="label"><label for="prompt"><i data-i="Type"></i>Movimento</label><button class="text" id="suggest" type="button"><i data-i="Dices"></i>Suggerisci</button></div>
-<div class="prompt"><textarea id="prompt" maxlength="800" placeholder="Es. La camera avanza lentamente, il vento muove le foglie e la luce cambia…"></textarea><div id="count">0 / 800</div></div>
+<div class="prompt"><textarea id="prompt" maxlength="800" placeholder="Es. La camera avanza lentamente, il vento muove le foglie e la luce cambia…"></textarea><div class="promptTools">
+<button class="text" type="button" id="translate" aria-haspopup="dialog"><i data-i="Globe"></i>Traduci in inglese</button>
+<button class="text" type="button" id="restore" hidden><i data-i="RotateCcw"></i>Ripristina originale</button>
+<div id="count">0 / 800</div></div></div>
 </div>
 <div class="fields">
 <div><label for="model"><i data-i="Box"></i>Modello AI</label>
@@ -48,7 +51,7 @@
 <div class="recommend"><span id="choice" aria-live="polite"></span><button type="button" class="text" id="addEnd">+ Foto finale</button></div>
 <button class="primary" id="generate"><i data-i="Sparkles"></i>Genera video</button>
 </fieldset>
-<div class="privacy"><i data-i="ShieldCheck"></i><span>Foto e testo solo alla demo scelta su <a id="source" target="_blank" rel="noopener noreferrer">Hugging Face</a></span></div>
+<div class="privacy"><i data-i="ShieldCheck"></i><span>Per il video, foto e testo alla demo su <a id="source" target="_blank" rel="noopener noreferrer">Hugging Face</a></span></div>
 <div id="feedback" role="status" hidden></div>
 </form>
 <div class="card showcase">
@@ -90,6 +93,24 @@
 <div id="library"></div>
 </section>
 </main>
+<dialog id="translation" aria-labelledby="translationTitle">
+<div class="label"><h2 id="translationTitle">Italiano → Inglese</h2><button id="closeTranslation" aria-label="Chiudi"><i data-i="X"></i></button></div>
+<h3>Originale</h3>
+<p id="italianText" translate="no"></p>
+<p id="translationStatus" role="status"></p>
+<div id="consent" hidden>
+<p>Per tradurre online, invii il testo qui sopra a <strong>MyMemory</strong>. Il servizio conserva i testi a lungo. Evita informazioni personali o riservate. Foto e token restano esclusi.</p>
+<a target="_blank" rel="noreferrer" href="https://mymemory.translated.net/terms-and-conditions">Condizioni e privacy di MyMemory</a>
+<button id="sendTranslation" class="primary">Invia a MyMemory e traduci</button>
+</div>
+<div id="englishPanel" hidden>
+<label for="englishText">Inglese · modifica prima di usare</label>
+<textarea id="englishText" lang="en" translate="no" aria-describedby="translationCount"></textarea>
+<small id="translationCount"></small>
+<button id="applyTranslation" class="primary">Usa il testo inglese</button>
+</div>
+<button id="cancelTranslation" class="text">Annulla</button>
+</dialog>
 <dialog id="dialog"><div class="label"><h2 id="modalTitle"></h2><button aria-label="Chiudi" id="close"><i data-i="X"></i></button></div><div id="content"></div></dialog>
 <div id="toast" role="status" hidden></div>
 </body></html>

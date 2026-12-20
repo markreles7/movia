@@ -12,8 +12,9 @@ Il codice è su `main`, la pubblicazione su `gh-pages`. Per riprendere, confront
 
 - **01 · Integrata.** Ricerca automatica di demo pubbliche Hugging Face ZeroGPU. Il test copre l’avvio in Servizi, l’intervallo di aggiornamento, la pausa, la disattivazione e il recupero dagli errori.
 - **02 · Integrata.** Monitoraggio dei sei modelli in Servizi ogni due minuti mentre la scheda è visibile. I test coprono tempi di risposta, coda vuota o non disponibile, pausa e ripresa.
-- **03 · In attesa di autorizzazione.** Traduzione del prompt.
-- **04–18 · Pianificate.** L’ordine tiene conto delle dipendenze. L’APK resta sospeso.
+- **03 · Integrata.** Traduzione italiano–inglese nel browser quando disponibile o tramite MyMemory con conferma esplicita. Anteprima modificabile e ripristino del testo originale.
+- **04 · In attesa di autorizzazione.** Miglioramento del prompt con AI.
+- **05–18 · Pianificate.** L’ordine tiene conto delle dipendenze. L’APK resta sospeso.
 
 ## Sequenza e criteri di verifica
 

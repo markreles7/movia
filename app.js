@@ -1,3 +1,4 @@
+import {setupTranslation} from './translation.js'
 import {setupDiscovery} from './discovery.js'
 import {setupAccount} from './controls.js'
 import {rank} from './auto.js'
@@ -21,7 +22,7 @@ setupAccount($,modal,toast)
 $('#close').onclick=()=>$('#dialog').close()
 $('#guide').onclick=()=>modal('Come usare Movia',
  '<p><b>1. Scegli la foto.</b> Carica un’immagine tua oppure scegli una clip e tocca “Usa esempio”. Le clip di esempio sono filmati di repertorio Pexels. Il primo fotogramma diventa la foto iniziale.</p>'+
- '<p><b>2. Descrivi il movimento.</b> Indica cosa si muove e in quale direzione. Molti modelli seguono meglio le istruzioni in inglese. Per due immagini, scegli “LTX 2.3 · Due foto”.</p>'+
+ '<p><b>2. Descrivi il movimento.</b> Indica cosa si muove e in quale direzione. Tocca “Traduci in inglese” e controlla la traduzione prima di applicarla. Se il browser non ha già un traduttore locale, puoi autorizzare l’invio del testo a MyMemory. “Ripristina originale” recupera l’italiano finché non cambi esempio, scegli un suggerimento o ricarichi la pagina. Per due immagini, scegli “LTX 2.3 · Due foto”.</p>'+
  '<p><b>Modalità AUTO.</b> Movia controlla le demo online e privilegia Wan per le clip brevi e LTX per quelle più lunghe o con richieste audio. Con due foto usa il modello di transizione. Controlla il nome indicato prima di generare. L’audio dipende dal modello.</p>'+
  '<p><b>3. Genera e scarica.</b> Il browser invia foto e testo solo alla demo scelta quando premi “Genera video”. Usa materiale che puoi condividere con quel gestore ed evita foto sensibili. Le demo sono di terzi e possono conservare i dati.</p>'+
  '<p><b>GPU gratuita.</b> Puoi usare Movia come ospite o collegare un account gratuito con Accedi. La <a href="https://huggingface.co/docs/hub/spaces-zerogpu#usage-tiers" target="_blank" rel="noreferrer">quota di calcolo ZeroGPU</a> è condivisa e può finire anche dopo una sola prova. Dopo un errore puoi scegliere un’altra demo. Ogni nuovo invio richiede un tuo tocco.</p>'+
@@ -102,9 +103,10 @@ examples.forEach(([file,title],i)=>{
 })
 const count=()=>{$('#count').textContent=prompt.value.length+' / 800';updateChoice()}
 prompt.oninput=count
+const resetTranslation=setupTranslation($,count,toast)
 const prompts=['La camera si avvicina lentamente al soggetto mentre una brezza leggera anima lo sfondo.','La luce del tramonto attraversa la scena. La camera scorre dolcemente verso destra.','L’inquadratura si allarga per mostrare il paesaggio. Le ombre si spostano lentamente.','Un movimento circolare della camera segue il soggetto, che resta al centro della scena.']
 let suggestion=0
-$('#suggest').onclick=()=>{prompt.value=prompts[suggestion++%prompts.length];count()}
+$('#suggest').onclick=()=>{resetTranslation();prompt.value=prompts[suggestion++%prompts.length];count()}
 async function normalize(file){
  if(!file||!['image/jpeg','image/webp','image/png'].includes(file.type))throw Error('Scegli una foto JPG, PNG o WebP.')
  if(file.size>10*1024*1024)throw Error('Scegli una foto fino a 10 MB.')
@@ -156,7 +158,7 @@ $('#use').onclick=async()=>{
   const response=await fetch('media/'+file+'.jpg')
   const blob=await response.blob()
   if(!busy&&await selectPhoto(blob)){
-   prompt.value=description;count()
+   resetTranslation();prompt.value=description;count()
    $('#form').scrollIntoView({behavior:'smooth',block:'nearest'})
    toast('Foto e movimento pronti')
   }
