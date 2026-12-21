@@ -24,6 +24,7 @@ self.addEventListener('fetch', event => {
   if (request.method !== 'GET' || !request.url.startsWith(root)) return
   const url = new URL(request.url)
   url.search = ''
+  url.hash = ''
   if (url.href === root + 'index.html') url.href = root
   if (!files.includes(url.href)) return
   event.respondWith((async () => {
