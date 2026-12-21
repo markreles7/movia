@@ -31,11 +31,17 @@ export const models=[
  (img,p,t,size,end)=>[img,end,null,p,t,false,10,true,...dimensions(size,512,768)])
 ]
 models[models.length-1].two=true
-// Keep text-to-image out of the video selector and AUTO ranking.
+// Match the first reference's aspect ratio within Klein's 256–1024 px range.
+export function kleinSize(base){
+ if(!base)return [1024,1024]
+ const scale=1024/Math.max(base.width,base.height)
+ return [base.width,base.height].map(side=>Math.max(256,Math.round(side*scale/16)*16))
+}
+// Keep image generation out of the video selector and AUTO ranking.
 export const klein=model('FLUX.2 Klein 4B','black-forest-labs/FLUX.2-klein-4B','black-forest-labs-flux-2-klein-4b',
- 'Crea un’immagine quadrata da una descrizione, senza foto di partenza.','infer',
+ 'Crea un’immagine da testo, modifica una foto o combina fino a quattro riferimenti.','infer',
  'prompt input_images mode_choice seed randomize_seed width height num_inference_steps guidance_scale prompt_upsampling',
- (_,prompt)=>[prompt,[],'Distilled (4 steps)',0,true,1024,1024,4,1,false],'Image')
+ (gallery,prompt,_,refs)=>[prompt,gallery,'Distilled (4 steps)',0,true,...kleinSize(refs[0]),4,1,false],'Image')
 export const sites=[
  ['PixVerse','https://pixverse.ai/','Crediti di benvenuto e crediti giornalieri con account. I crediti giornalieri scadono a fine giornata UTC.'],
  ['Adobe Firefly','https://www.adobe.com/products/firefly/features/image-to-video.html','Prove giornaliere limitate con account Adobe gratuito. Carica una foto e aggiungi un prompt.'],
@@ -61,7 +67,8 @@ export async function check(m){
   const schema=await json(m.api+'/info')
   m.responseMs=Math.round(performance.now()-start)
   const call=schema.named_endpoints['/'+m.endpoint]
-  m.status=call?.parameters.map(x=>x.parameter_name).join()===m.parameters.join() && call.returns[0]?.component===m.output?'Online':'API cambiata'
+  const galleryOK=m!==klein||call?.parameters[1]?.component==='Gallery'
+  m.status=galleryOK&&call?.parameters.map(x=>x.parameter_name).join()===m.parameters.join() && call.returns[0]?.component===m.output?'Online':'API cambiata'
  }catch{m.status='Non verificato'}
  return m.status
 }
@@ -131,10 +138,10 @@ async function upload(model,file,signal,signature){
  const body=new FormData()
  body.append('files',file,'foto.jpg')
  const [path]=await json(model.api+'/upload'+signature,{redirect:'error',method:'POST',body,signal})
- if(typeof path!=='string')throw Error('Il modello non ha accettato la foto.')
+ if(typeof path!=='string'||!path)throw Error('Il modello non ha accettato la foto.')
  return {path,meta:{_type:'gradio.FileData'}}
 }
-async function result(stream){
+async function result(stream,editing){
  const reader=stream.pipeThrough(new TextDecoderStream()).getReader()
  let pending=''
  try{
@@ -146,14 +153,18 @@ async function result(stream){
    for(const block of blocks){
     const type=block.match(/^event: *(\w+)/m)?.[1]
     const payload=block.match(/^data: *(.*)/m)?.[1]
-    if(type==='error')throw Error(/quota|gpu time/i.test(payload)?'Quota GPU insufficiente. Attendi il rinnovo o verifica l’accesso su Hugging Face.':'La demo non ha completato la generazione. Controlla i limiti o prova un altro modello.')
+    if(type==='error'){
+     if(/quota|gpu time|runs limit/i.test(payload))throw Error('Quota GPU insufficiente. Attendi il rinnovo o verifica l’accesso su Hugging Face.')
+     if(editing)throw Error('La demo non ha completato la modifica. La quota GPU potrebbe essere esaurita. Controlla la demo prima di riprovare.')
+     throw Error('La demo non ha completato la generazione. Controlla i limiti o prova un altro modello.')
+    }
     if(type==='complete')return JSON.parse(payload)[0]
    }
    if(done)throw Error('Connessione interrotta prima della consegna. Il lavoro potrebbe continuare sul server.')
   }
  }finally{reader.cancel().catch(()=>{})}
 }
-export async function generate(m,photo,last,prompt,seconds,signal,progress){
+export async function generate(m,input,last,prompt,seconds,signal,progress){
  progress('Verifica del modello…')
  const state=await check(m)
  if(state!=='Online')throw Error('Modello non disponibile o non verificabile. Controlla la rete o scegli un altro modello.')
@@ -162,14 +173,23 @@ export async function generate(m,photo,last,prompt,seconds,signal,progress){
  signal.throwIfAborted()
  const image=m.output==='Image'
  progress((image?'Invio della descrizione a ':'Invio della foto a ')+m.name+'…')
- const first=image?null:await upload(m,photo.blob,signal,signature)
+ let first
+ if(image){
+  first=[]
+  for(const ref of input){
+   signal.throwIfAborted()
+   progress('Invio foto '+(first.length+1)+' di '+input.length+' a '+m.name+'…')
+   first.push({image:await upload(m,ref.blob,signal,signature),caption:null})
+  }
+ }else first=await upload(m,input.blob,signal,signature)
  const end=m.two?await upload(m,last.blob,signal,signature):null
- const data=m.build(first,prompt,seconds,photo,end)
+ signal.throwIfAborted()
+ const data=m.build(first,prompt,seconds,input,end)
  const call=m.api+'/call/'+m.endpoint
  const {event_id}=await json(call+signature,{redirect:'error',method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({data}),signal})
  if(!event_id)throw Error('Il modello non ha confermato la richiesta.')
  progress('In coda o in elaborazione. Lascia aperta la pagina.')
- const file=await result((await read(call+'/'+encodeURIComponent(event_id)+signature,{redirect:'error',signal})).body)
+ const file=await result((await read(call+'/'+encodeURIComponent(event_id)+signature,{redirect:'error',signal})).body,image&&input.length>0)
  const url=new URL((image?file?.url:file?.video?.url||file?.url)||'',m.api+'/')
  if(url.origin!==new URL(m.api).origin||!url.pathname.startsWith('/gradio_api/file='))throw Error('La demo non ha restituito un file scaricabile.')
  progress(image?'Download dell’immagine…':'Download del video…')

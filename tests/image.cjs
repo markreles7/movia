@@ -19,7 +19,7 @@ const path=require('node:path')
   if(url.endsWith('/api/spaces/'+klein.id))return route.fulfill({json:{host:new URL(klein.api).origin,
    runtime:{stage:'RUNNING',hardware:{current:'zero-a10g'}}}})
   if(url===klein.api+'/info')return route.fulfill({json:{named_endpoints:{'/infer':{
-   parameters:klein.parameters.map(parameter_name=>({parameter_name})),
+   parameters:klein.parameters.map(parameter_name=>({parameter_name,component:parameter_name==='input_images'?'Gallery':undefined})),
    returns:[{component:mode==='changed'?'Video':'Image'}]
   }}}})
   if(url===klein.api+'/call/infer'){

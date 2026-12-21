@@ -21,7 +21,7 @@ const assert=require('node:assert/strict')
   if(url.includes('/api/spaces/'))return send({host:new URL(m.api).origin,
    runtime:{stage:index===5?'SLEEPING':'RUNNING',hardware:{current:'zero-a10g'}}})
   if(url.endsWith('/info'))return send({named_endpoints:{['/'+m.endpoint]:{
-   parameters:m.parameters.map(parameter_name=>({parameter_name})),returns:[{component:m.output}]
+   parameters:m.parameters.map(parameter_name=>({parameter_name,component:parameter_name==='input_images'?'Gallery':undefined})),returns:[{component:m.output}]
   }}})
   if(!url.endsWith('/queue/status'))errors.push(url)
   queues.push(index)

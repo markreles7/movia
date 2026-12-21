@@ -205,3 +205,17 @@ h1{font-size:28px;letter-spacing:-1.1px}.heading{gap:13px;margin:23px 0 15px}.ca
 #imageEmpty svg{width:44px;height:44px;color:#9780eb;stroke-width:1.4}
 #imageResult{display:block;width:100%;max-height:min(65vh,600px);object-fit:contain}
 @media(max-width:580px){.modes{width:100%;margin-top:16px}.modes a{flex:1;padding:0 6px}#imagePrompt{height:114px}#crea .heading{margin-top:17px}}
+#references{flex:none;gap:9px}
+#references small{line-height:1.45}
+#addRefs{justify-content:center;min-height:50px;border-radius:12px;border:1.5px dashed #b6a7fc;background:#faf9ff;color:var(--accent);font-weight:650;font-size:14px}
+#addRefs:hover{background:var(--tint)}
+#refList:empty{display:none}
+#refList>div{display:flex;align-items:center;background:#f7f8fc;border-radius:12px;padding:6px;gap:3px}
+#refList>div+div{margin-top:6px}
+#refList img{width:clamp(54px,18vw,82px);height:56px;object-fit:contain;background:#eaeaf4;border-radius:8px}
+#refList strong{margin:0 auto 0 6px;font-size:14px}
+#refList button{width:40px;height:44px;justify-content:center;color:#575c77;border-radius:9px}
+#refList button:hover{background:#e8e4ff;color:var(--accent)}
+#refList .moveUp svg{transform:rotate(180deg)}
+#refList button:last-child{color:#a44431}
+@media(max-width:355px){#refList button{width:36px}#refList strong{font-size:13px;margin-left:2px}}

@@ -14,8 +14,9 @@ Il codice è su `main`, la pubblicazione su `gh-pages`. Per riprendere, confront
 - **02 · Integrata.** Monitoraggio dei sei modelli in Servizi ogni due minuti mentre la scheda è visibile. I test coprono tempi di risposta, coda vuota o non disponibile, pausa e ripresa.
 - **03 · Integrata.** Traduzione italiano–inglese nel browser quando disponibile o tramite MyMemory con conferma esplicita. Anteprima modificabile e ripristino del testo originale.
 - **03-A · Integrata.** [Da testo a immagine](https://markreles7.github.io/movia/#immagine) con FLUX.2 Klein 4B. Verificati generazione reale da ospite, anteprima e download WebP 1024 × 1024. I test simulano anche errori, quota esaurita e interruzione.
-- **03-B · In attesa di autorizzazione.** Editing da immagine e più riferimenti.
-- **03-C–03-H · Proposte.** Ogni integrazione richiede una conferma separata.
+- **03-B · Integrata.** [Editing e riferimenti](https://markreles7.github.io/movia/#immagine) con FLUX.2 Klein 4B. Risultati reali con una e due foto. Limite di Movia fissato a quattro. Upload di quattro file riuscito, generazione con quattro bloccata dalla quota ospite. Test simulati per ordine, rimozione, errori, interruzione e ritorno al solo testo.
+- **03-C · In attesa di autorizzazione.** MiniMax H3 Image.
+- **03-D–03-H · Proposte.** Ogni integrazione richiede una conferma separata.
 - **04 · Pianificata.** Miglioramento del prompt con AI.
 - **05–18 · Pianificate.** L’ordine tiene conto delle dipendenze. L’APK resta sospeso.
 

@@ -6,9 +6,18 @@ Webapp in italiano per creare un’immagine da testo o trasformare una foto in u
 
 ## Creare un’immagine
 
-Apri [Crea → Immagine](https://markreles7.github.io/movia/#immagine), scrivi la descrizione o tocca **Suggerisci**. La traduzione in inglese è facoltativa. Premi **Genera immagine** e lascia la pagina aperta. La demo [FLUX.2 Klein 4B](https://huggingface.co/spaces/black-forest-labs/FLUX.2-klein-4B) riceve il testo senza foto e genera un’immagine quadrata di 1024 × 1024 pixel in quattro passaggi. La quota è condivisa con le richieste video.
+Apri [Crea → Immagine](https://markreles7.github.io/movia/#immagine), scrivi la descrizione o tocca **Suggerisci**. La traduzione in inglese è facoltativa. Premi **Genera immagine** e lascia la pagina aperta. Senza riferimenti, la demo [FLUX.2 Klein 4B](https://huggingface.co/spaces/black-forest-labs/FLUX.2-klein-4B) riceve il testo senza foto e genera un’immagine quadrata di 1024 × 1024 pixel in quattro passaggi. La quota è condivisa con le richieste video.
 
 Usa **Scarica** per conservare il risultato. L’anteprima resta disponibile fino alla generazione successiva riuscita o alla chiusura o ricarica della pagina. Cambiando modalità, le bozze restano separate. **Interrompi attesa** ferma l’attesa nel browser. Il servizio può continuare a consumare quota.
+
+## Modificare una foto o combinare più riferimenti
+
+1. In [Immagine](https://markreles7.github.io/movia/#immagine) tocca **Aggiungi foto**. Seleziona da una a quattro foto JPG, PNG o WebP fino a 10 MB ciascuna. Puoi aggiungerle anche una alla volta.
+2. Usa le frecce per riordinarle. Movia calcola il formato dalla foto 1, con lato lungo di 1024 px e lato corto di almeno 256 px. Controlla le dimensioni mostrate sotto il modello.
+3. Scrivi la modifica o tocca **Suggerisci**. Per esempio, «Inserisci il personaggio della foto 2 nella scena della foto 1. Mostralo una sola volta e usa gli abiti della foto 3». Se una scheda mostra più pose, puoi usare un ritaglio della posa desiderata. Dopo aver riordinato le foto, ricontrolla i numeri nel testo.
+4. Tocca **Modifica immagine** e scarica il risultato. Rimuovi tutti i riferimenti con la × per tornare alla generazione da solo testo.
+
+La scelta delle foto e il riordino avvengono sul dispositivo. Quando avvii la modifica, Movia invia alla demo le copie JPEG preparate dal browser in ordine e poi il testo. Le foto scelte per un video rimangono separate. Usa soltanto materiale condivisibile con il gestore. La quota e la disponibilità della GPU possono variare. Se l’invio si interrompe, i file già caricati possono restare sul server.
 
 ## Creare un video
 
@@ -38,7 +47,7 @@ In [Servizi](https://markreles7.github.io/movia/#servizi) Movia cerca demo pubbl
 
 ## Privacy
 
-GitHub Pages ospita i file statici. La generazione avviene sulla demo di terzi indicata. Quando avvii la richiesta, il browser le invia direttamente il testo e, per i video, le immagini scelte. Usa solo immagini che puoi condividere. La libreria conserva i video nel browser, separatamente per ogni dispositivo e origine. Scarica i risultati per conservarli.
+GitHub Pages ospita i file statici. La generazione avviene sulla demo di terzi indicata. Quando avvii la richiesta, il browser le invia direttamente il testo e le eventuali immagini scelte nella modalità attiva. Usa solo immagini che puoi condividere. La libreria conserva i video nel browser, separatamente per ogni dispositivo e origine. Scarica i risultati per conservarli.
 
 Puoi usare la modalità ospite. Per collegare facoltativamente un account gratuito, usa un token personale Fine-grained dedicato con privilegi minimi. Movia lo tiene nella memoria della pagina e lo invia a huggingface.co per verificare il profilo e richiedere un’autorizzazione temporanea per lo Space. Non pubblicare credenziali nel repository, nelle segnalazioni o nelle chat.
 

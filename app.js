@@ -1,3 +1,4 @@
+import {setupReferences} from './references.js'
 import {setupTranslation} from './translation.js'
 import {setupDiscovery} from './discovery.js'
 import {setupAccount} from './controls.js'
@@ -22,6 +23,7 @@ setupAccount($,modal,toast)
 $('#close').onclick=()=>$('#dialog').close()
 $('#guide').onclick=()=>modal('Come usare Movia',
  '<p><b>Per creare un’immagine</b> scegli Immagine, scrivi una descrizione e tocca “Genera immagine”. FLUX.2 Klein riceve il testo senza le foto del video. Scarica il risultato prima di generare di nuovo o ricaricare la pagina.</p>'+
+ '<p><b>Per modificare una foto</b> tocca “Aggiungi foto” in Immagine. Puoi scegliere fino a quattro riferimenti. Metti la scena al primo posto con le frecce e descrivi il ruolo delle altre foto. Per esempio, “Inserisci il personaggio della foto 2 nella scena della foto 1, con la giacca della foto 3”. Solo quando generi invii le foto selezionate alla demo. Evita contenuti sensibili.</p>'+
  '<p><b>Per creare un video</b></p>'+
  '<p><b>1. Scegli la foto.</b> Carica un’immagine tua oppure scegli una clip e tocca “Usa esempio”. Le clip di esempio sono filmati di repertorio Pexels. Il primo fotogramma diventa la foto iniziale.</p>'+
  '<p><b>2. Descrivi il movimento.</b> Indica cosa si muove e in quale direzione. Tocca “Traduci in inglese” e controlla la traduzione prima di applicarla. Se il browser non ha già un traduttore locale, puoi autorizzare l’invio del testo a MyMemory. “Ripristina originale” recupera l’italiano finché non cambi esempio, scegli un suggerimento o ricarichi la pagina. Per due immagini, scegli “LTX 2.3 · Due foto”.</p>'+
@@ -111,6 +113,7 @@ const imagePrompt=$('#imagePrompt')
 const countImage=()=>$('#imageCount').textContent=imagePrompt.value.length+' / 800'
 imagePrompt.oninput=countImage
 const resetImageTranslation=bindTranslation(imagePrompt,$('#imageTranslate'),$('#imageRestore'),countImage)
+const refs=setupReferences($,icon,normalize,toast)
 const scenes=[
  'Una piccola casa di legno sulla riva di un lago alpino, nebbia sullo specchio d’acqua, fotografia all’alba.',
  'Un tram giallo in una strada di Lisbona dopo la pioggia, riflessi sul selciato, illustrazione a gouache.',
@@ -119,7 +122,7 @@ const scenes=[
 let scene=0
 $('#imageSuggest').onclick=()=>{
  resetImageTranslation()
- imagePrompt.value=scenes[scene++%scenes.length]
+ imagePrompt.value=refs.example()||scenes[scene++%scenes.length]
  countImage()
 }
 $('#imageSource').href=klein.url
@@ -377,6 +380,7 @@ $('#imageForm').onsubmit=e=>{
  e.preventDefault()
  if(busy)return
  const p=imagePrompt.value.trim()
+ if(refs.pending)return toast('Attendi la preparazione delle foto.')
  if(!p){toast('Descrivi l’immagine o tocca Suggerisci.');imagePrompt.focus();return}
  run(klein,p)
 }
@@ -415,7 +419,7 @@ async function run(m,p){
  const ticker=setInterval(()=>feedback.querySelector('b').textContent=time((Date.now()-start)/1000),1000)
  try{
   if(image){
-   const result=await generate(m,null,null,p,null,controller.signal,progress)
+   const result=await generate(m,refs.photos(),null,p,null,controller.signal,progress)
    clearInterval(ticker)
    showImage(result,p)
    feedback.textContent='Immagine pronta. Scaricala dall’anteprima per conservarla.'
@@ -460,7 +464,7 @@ async function run(m,p){
  }finally{
   clearTimeout(timeout);clearInterval(ticker)
   busy=$('#account').disabled=$('#inputs').disabled=$('#imageInputs').disabled=$('#use').disabled=false
-  button.innerHTML=icon('Sparkles')+(image?'Genera immagine':'Genera video')
+  button.innerHTML=icon('Sparkles')+(image?refs.action():'Genera video')
   queuesAt=0
   renderModels()
   scheduleMonitor()
