@@ -2,7 +2,7 @@ import {setupTranslation} from './translation.js'
 import {setupDiscovery} from './discovery.js'
 import {setupAccount} from './controls.js'
 import {rank} from './auto.js'
-import {models,sites,check,checkQueue,generate,discover} from './providers.js'
+import {models,klein,sites,check,checkQueue,generate,discover} from './providers.js'
 const $=s=>document.querySelector(s)
 const icon=k=>'<svg aria-hidden="true"><use href="icons.svg#'+k+'"/></svg>'
 document.querySelectorAll('[data-i]').forEach(i=>i.outerHTML=icon(i.dataset.i))
@@ -21,6 +21,8 @@ function modal(title,html){
 setupAccount($,modal,toast)
 $('#close').onclick=()=>$('#dialog').close()
 $('#guide').onclick=()=>modal('Come usare Movia',
+ '<p><b>Per creare un’immagine</b> scegli Immagine, scrivi una descrizione e tocca “Genera immagine”. FLUX.2 Klein riceve il testo senza le foto del video. Scarica il risultato prima di generare di nuovo o ricaricare la pagina.</p>'+
+ '<p><b>Per creare un video</b></p>'+
  '<p><b>1. Scegli la foto.</b> Carica un’immagine tua oppure scegli una clip e tocca “Usa esempio”. Le clip di esempio sono filmati di repertorio Pexels. Il primo fotogramma diventa la foto iniziale.</p>'+
  '<p><b>2. Descrivi il movimento.</b> Indica cosa si muove e in quale direzione. Tocca “Traduci in inglese” e controlla la traduzione prima di applicarla. Se il browser non ha già un traduttore locale, puoi autorizzare l’invio del testo a MyMemory. “Ripristina originale” recupera l’italiano finché non cambi esempio, scegli un suggerimento o ricarichi la pagina. Per due immagini, scegli “LTX 2.3 · Due foto”.</p>'+
  '<p><b>Modalità AUTO.</b> Movia controlla le demo online e privilegia Wan per le clip brevi e LTX per quelle più lunghe o con richieste audio. Con due foto usa il modello di transizione. Controlla il nome indicato prima di generare. L’audio dipende dal modello.</p>'+
@@ -103,7 +105,24 @@ examples.forEach(([file,title],i)=>{
 })
 const count=()=>{$('#count').textContent=prompt.value.length+' / 800';updateChoice()}
 prompt.oninput=count
-const resetTranslation=setupTranslation($,count,toast)
+const bindTranslation=setupTranslation($,toast)
+const resetTranslation=bindTranslation(prompt,$('#translate'),$('#restore'),count)
+const imagePrompt=$('#imagePrompt')
+const countImage=()=>$('#imageCount').textContent=imagePrompt.value.length+' / 800'
+imagePrompt.oninput=countImage
+const resetImageTranslation=bindTranslation(imagePrompt,$('#imageTranslate'),$('#imageRestore'),countImage)
+const scenes=[
+ 'Una piccola casa di legno sulla riva di un lago alpino, nebbia sullo specchio d’acqua, fotografia all’alba.',
+ 'Un tram giallo in una strada di Lisbona dopo la pioggia, riflessi sul selciato, illustrazione a gouache.',
+ 'Una volpe rossa addormentata tra le felci, luce calda filtrata dagli alberi, acquerello botanico.'
+]
+let scene=0
+$('#imageSuggest').onclick=()=>{
+ resetImageTranslation()
+ imagePrompt.value=scenes[scene++%scenes.length]
+ countImage()
+}
+$('#imageSource').href=klein.url
 const prompts=['La camera si avvicina lentamente al soggetto mentre una brezza leggera anima lo sfondo.','La luce del tramonto attraversa la scena. La camera scorre dolcemente verso destra.','L’inquadratura si allarga per mostrare il paesaggio. Le ombre si spostano lentamente.','Un movimento circolare della camera segue il soggetto, che resta al centro della scena.']
 let suggestion=0
 $('#suggest').onclick=()=>{resetTranslation();prompt.value=prompts[suggestion++%prompts.length];count()}
@@ -199,7 +218,8 @@ model.onchange=changed
 $('#duration').onchange=changed
 changed()
 const cards=$('#models')
-cards.innerHTML=models.map((m,i)=>`<article class="card">
+const services=[...models,klein]
+cards.innerHTML=services.map((m,i)=>`<article class="card">
  <div class="label"><h3>${m.name}</h3><span class="status"></span></div>
  <p class="hint">${m.desc}</p>
  <dl class="metrics">
@@ -210,7 +230,8 @@ cards.innerHTML=models.map((m,i)=>`<article class="card">
 </article>`).join('')
 function renderModels(){
  if(!$('#inputs').disabled)updateChoice()
- models.forEach((m,i)=>{
+ $('#imageState').textContent=klein.status
+ services.forEach((m,i)=>{
   const card=cards.children[i]
   const status=card.querySelector('.status')
   const online=m.status==='Online'
@@ -229,6 +250,7 @@ cards.onclick=e=>{
  const i=e.target.dataset.pick
  if(i===undefined)return
  if(busy)return toast('Attendi la fine della generazione.')
+ if(services[i]===klein){location.hash='immagine';return}
  model.value=i;changed();location.hash='crea'
 }
 const monitorInterval=120000
@@ -253,12 +275,12 @@ async function refresh(force=false){
  $('#checked').textContent='Verifica in corso…'
  try{
   if(force||!checkedAt||Date.now()-checkedAt>=monitorInterval){
-   await Promise.all(models.map(async m=>{await check(m);renderModels()}))
+   await Promise.all(services.map(async m=>{await check(m);renderModels()}))
    checkedAt=Date.now()
    queuesAt=0
   }
   if(monitoring()&&navigator.onLine){
-   await Promise.all(models.map(async m=>{await checkQueue(m);renderModels()}))
+   await Promise.all(services.map(async m=>{await checkQueue(m);renderModels()}))
    queuesAt=Date.now()
   }
   $('#checked').textContent=navigator.onLine?
@@ -312,6 +334,11 @@ async function renderLibrary(){
  }
 }
 function route(){
+ const image=location.hash==='#immagine'
+ $('#imageStudio').hidden=!image
+ $('#videoStudio').hidden=image
+ document.querySelectorAll('.modes a').forEach(link=>link.hash===(image?'#immagine':'#crea')?
+  link.setAttribute('aria-current','page'):link.removeAttribute('aria-current'))
  const page=['#crea','#servizi','#video'].includes(location.hash)?location.hash:'#crea'
  document.querySelectorAll('main>section').forEach(section=>section.hidden=section!==$(page))
  document.querySelectorAll('nav a').forEach(link=>link.hash===page?link.setAttribute('aria-current','page'):link.removeAttribute('aria-current'))
@@ -335,7 +362,24 @@ window.addEventListener('offline',()=>{
 })
 window.addEventListener('online',()=>{if(!document.hidden)refresh(true)})
 
-const feedback=$('#feedback')
+let imageURL
+function showImage({blob,format},description){
+ const output=$('#imageResult'),save=$('#imageSave')
+ if(imageURL)URL.revokeObjectURL(imageURL)
+ imageURL=URL.createObjectURL(blob)
+ output.src=save.href=imageURL
+ output.alt=description
+ save.download='movia-'+Date.now()+'.'+format
+ $('#imageEmpty').hidden=true
+ output.hidden=save.hidden=false
+}
+$('#imageForm').onsubmit=e=>{
+ e.preventDefault()
+ if(busy)return
+ const p=imagePrompt.value.trim()
+ if(!p){toast('Descrivi l’immagine o tocca Suggerisci.');imagePrompt.focus();return}
+ run(klein,p)
+}
 $('#form').onsubmit=async e=>{
  e.preventDefault()
  if(busy)return
@@ -349,12 +393,19 @@ $('#form').onsubmit=async e=>{
  }
  if(m.two&&!$('#end').files.length){toast('Scegli anche la foto finale.');$('#end').focus();return}
  if(!p){toast('Descrivi il movimento o tocca Suggerisci.');prompt.focus();return}
+ run(m,p)
+}
+async function run(m,p){
+ const image=m===klein
+ const feedback=$(image?'#imageFeedback':'#feedback')
+ const button=$(image?'#imageGenerate':'#generate')
+ const field=image?imagePrompt:prompt
  $('#toast').hidden=true
  const controller=new AbortController()
  const start=Date.now()
  const timeout=setTimeout(()=>controller.abort('timeout'),600000)
- busy=$('#account').disabled=$('#inputs').disabled=$('#use').disabled=true
- $('#generate').innerHTML=icon('LoaderCircle')+'Generazione in corso…'
+ busy=$('#account').disabled=$('#inputs').disabled=$('#imageInputs').disabled=$('#use').disabled=true
+ button.innerHTML=icon('LoaderCircle')+'Generazione in corso…'
  feedback.hidden=false
  feedback.className=''
  feedback.innerHTML='<span></span> <b></b><button type="button" class="text">Interrompi attesa</button>'
@@ -363,6 +414,15 @@ $('#form').onsubmit=async e=>{
  feedback.querySelector('button').onclick=()=>controller.abort('stop')
  const ticker=setInterval(()=>feedback.querySelector('b').textContent=time((Date.now()-start)/1000),1000)
  try{
+  if(image){
+   const result=await generate(m,null,null,p,null,controller.signal,progress)
+   clearInterval(ticker)
+   showImage(result,p)
+   feedback.textContent='Immagine pronta. Scaricala dall’anteprima per conservarla.'
+   if(!$('#crea').hidden&&!$('#imageStudio').hidden)$('#imagePreview').scrollIntoView({block:'nearest',behavior:'smooth'})
+   else toast('Immagine pronta in Crea → Immagine.')
+   return
+  }
   last=m.two?await normalize($('#end').files[0]):null
   const blob=await generate(m,photo,last,p,Number($('#duration').value),controller.signal,progress)
   clearInterval(ticker)
@@ -372,15 +432,15 @@ $('#form').onsubmit=async e=>{
    await library('put',{id:Date.now(),blob,prompt:p,name:m.name})
    if(location.hash==='#video')renderLibrary()
   }catch{feedback.textContent='Spazio locale non disponibile. Scarica subito il video dall’anteprima.'}
-  if(!$('#crea').hidden)$('#player').scrollIntoView({block:'nearest',behavior:'smooth'})
+  if(!$('#crea').hidden&&!$('#videoStudio').hidden)$('#player').scrollIntoView({block:'nearest',behavior:'smooth'})
   else toast('Video pronto nella scheda Crea.')
  }catch(err){
   clearInterval(ticker)
   feedback.className='error'
   const reason=controller.signal.reason
   feedback.textContent=reason?(reason==='timeout'?'Tempo scaduto.':'Attesa interrotta.')+' Se già avviato, il lavoro remoto può proseguire e consumare quota.':err instanceof TypeError?'Connessione al modello non riuscita. Verifica la rete oppure apri la demo.':err.message
-  feedback.insertAdjacentHTML('beforeend','<button type="button" class="text" id="copyPrompt">'+icon('Copy')+'Copia movimento</button><div class="actions">' +external(m.url,'Apri demo')+'<a href="#servizi">Altri servizi</a></div>')
-  const next=rank(models,preferences(),m)[0]
+  feedback.insertAdjacentHTML('beforeend','<button type="button" class="text" data-copy>'+icon('Copy')+(image?'Copia descrizione':'Copia movimento')+'</button><div class="actions">' +external(m.url,'Apri demo')+'<a href="#servizi">Altri servizi</a></div>')
+  const next=!image&&rank(models,preferences(),m)[0]
   if(!reason&&next&&!/quota|account|sessione|autorizzazione/i.test(err.message)){
    const retry=document.createElement('button')
    retry.type='button'
@@ -393,14 +453,14 @@ $('#form').onsubmit=async e=>{
    }
    feedback.append(retry)
   }
-  $('#copyPrompt').onclick=async()=>{
-   try{await navigator.clipboard.writeText(p);toast('Movimento copiato')}
-   catch{prompt.focus();prompt.select();toast('Usa Copia sul testo selezionato.')}
+  feedback.querySelector('[data-copy]').onclick=async()=>{
+   try{await navigator.clipboard.writeText(p);toast('Testo copiato')}
+   catch{field.focus();field.select();toast('Usa Copia sul testo selezionato.')}
   }
  }finally{
   clearTimeout(timeout);clearInterval(ticker)
-  busy=$('#account').disabled=$('#inputs').disabled=$('#use').disabled=false
-  $('#generate').innerHTML=icon('Sparkles')+'Genera video'
+  busy=$('#account').disabled=$('#inputs').disabled=$('#imageInputs').disabled=$('#use').disabled=false
+  button.innerHTML=icon('Sparkles')+(image?'Genera immagine':'Genera video')
   queuesAt=0
   renderModels()
   scheduleMonitor()

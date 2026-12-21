@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' blob: https://huggingface.co https://*.hf.space https://api.mymemory.translated.net; media-src 'self' blob:; img-src 'self' blob:; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
-<meta name="theme-color" content="#6941ef"><title>Movia — Da immagine a video</title>
+<meta name="theme-color" content="#6941ef"><title>Movia — Immagini e video</title>
 <link rel="icon" href="logo.svg"><link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="style.css"><link rel="preload" href="font.woff2" as="font" type="font/woff2" crossorigin>
 <script type="module" src="app.js"></script>
@@ -21,6 +21,39 @@
 </div></header>
 <main class="wrap">
 <section id="crea">
+<div class="modes" role="group" aria-label="Cosa vuoi creare?">
+<a href="#crea" aria-current="page"><i data-i="Clapperboard"></i>Video</a>
+<a href="#immagine"><i data-i="Image"></i>Immagine</a>
+</div>
+<div id="imageStudio" hidden>
+<div class="heading"><div><h1>Da testo a immagine</h1><p>Descrivi il soggetto, l’ambiente e lo stile che hai in mente.</p></div></div>
+<div class="studio">
+<form class="card" id="imageForm">
+<fieldset id="imageInputs">
+<div>
+<div class="label"><label for="imagePrompt"><i data-i="Type"></i>Descrizione</label><button class="text" id="imageSuggest" type="button"><i data-i="Dices"></i>Suggerisci</button></div>
+<div class="prompt"><textarea id="imagePrompt" maxlength="800" placeholder="Es. Un faro su una scogliera al tramonto, onde dorate e cielo rosa, acquerello su carta…"></textarea>
+<div class="promptTools">
+<button class="text" type="button" id="imageTranslate" aria-haspopup="dialog"><i data-i="Globe"></i>Traduci in inglese</button>
+<button class="text" type="button" id="imageRestore" hidden><i data-i="RotateCcw"></i>Ripristina originale</button>
+<small id="imageCount">0 / 800</small>
+</div></div></div>
+<div class="imageModel"><div class="label"><h2><i data-i="Box"></i>FLUX.2 Klein 4B</h2><a class="text" href="#servizi" id="imageState">Verifica…</a></div>
+<small>1024 × 1024 px · 4 passaggi</small></div>
+<p class="hint">La quota gratuita di Hugging Face è condivisa con i video. Scarica l’immagine prima di crearne un’altra o ricaricare la pagina.</p>
+<button class="primary" id="imageGenerate"><i data-i="Sparkles"></i>Genera immagine</button>
+</fieldset>
+<div class="privacy"><i data-i="ShieldCheck"></i><span>Invii solo il testo alla demo su <a id="imageSource" target="_blank" rel="noopener noreferrer">Hugging Face</a></span></div>
+<div id="imageFeedback" role="status" hidden></div>
+</form>
+<div class="card showcase" id="imagePreview">
+<div class="label"><h2><i data-i="Image"></i>Anteprima</h2><a class="text" id="imageSave" download hidden><i data-i="Download"></i>Scarica</a></div>
+<div id="canvas"><div id="imageEmpty"><i data-i="Image"></i><span>Qui apparirà la tua immagine</span></div>
+<img hidden id="imageResult" alt="Immagine generata con FLUX.2 Klein"></div>
+</div>
+</div>
+</div>
+<div id="videoStudio">
 <div class="heading"><div><h1>Da immagine a video</h1><p>Carica una foto e descrivi il movimento che vuoi creare.</p></div>
 <a class="availability" href="#servizi"><span class="dot"></span><span class="online">Verifica modelli</span><i data-i="ChevronRight"></i></a></div>
 <div class="studio">
@@ -68,6 +101,7 @@
 </div>
 </div>
 <div class="samples"><h3>Esplora gli esempi</h3><div id="gallery"></div></div>
+</div>
 </div>
 </div>
 </section>

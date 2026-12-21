@@ -1,6 +1,6 @@
 const root = self.registration.scope
 const prefix = 'movia-web:' + root + ':'
-const current = prefix + '8'
+const current = prefix + '9'
 const files = [
   './', 'app.js', 'translation.js', 'discovery.js', 'account.js', 'controls.js', 'auto.js',
   'providers.js', 'style.css', 'logo.svg', 'icons.svg', 'font.woff2',

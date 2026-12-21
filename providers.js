@@ -12,8 +12,8 @@ const dimensions = ({width,height},base=512,cap=896) => {
  const snap = n => Math.min(cap, Math.round(n/64)*64)
  return width>height ? [base, snap(base*width/height)] : [snap(base*height/width),base]
 }
-function model(name,id,host,desc,endpoint,parameters,build){
- return {name,id,api:'https://'+host+'.hf.space/gradio_api',url:hub+'spaces/'+id,
+function model(name,id,host,desc,endpoint,parameters,build,output="Video"){
+ return {name,id,output,api:'https://'+host+'.hf.space/gradio_api',url:hub+'spaces/'+id,
   desc,endpoint,parameters:parameters.split(' '),build,status:'Verifica…'}
 }
 export const models=[
@@ -31,6 +31,11 @@ export const models=[
  (img,p,t,size,end)=>[img,end,null,p,t,false,10,true,...dimensions(size,512,768)])
 ]
 models[models.length-1].two=true
+// Keep text-to-image out of the video selector and AUTO ranking.
+export const klein=model('FLUX.2 Klein 4B','black-forest-labs/FLUX.2-klein-4B','black-forest-labs-flux-2-klein-4b',
+ 'Crea un’immagine quadrata da una descrizione, senza foto di partenza.','infer',
+ 'prompt input_images mode_choice seed randomize_seed width height num_inference_steps guidance_scale prompt_upsampling',
+ (_,prompt)=>[prompt,[],'Distilled (4 steps)',0,true,1024,1024,4,1,false],'Image')
 export const sites=[
  ['PixVerse','https://pixverse.ai/','Crediti di benvenuto e crediti giornalieri con account. I crediti giornalieri scadono a fine giornata UTC.'],
  ['Adobe Firefly','https://www.adobe.com/products/firefly/features/image-to-video.html','Prove giornaliere limitate con account Adobe gratuito. Carica una foto e aggiungi un prompt.'],
@@ -56,7 +61,7 @@ export async function check(m){
   const schema=await json(m.api+'/info')
   m.responseMs=Math.round(performance.now()-start)
   const call=schema.named_endpoints['/'+m.endpoint]
-  m.status=call?.parameters.map(x=>x.parameter_name).join()===m.parameters.join() && call.returns[0]?.component==='Video'?'Online':'API cambiata'
+  m.status=call?.parameters.map(x=>x.parameter_name).join()===m.parameters.join() && call.returns[0]?.component===m.output?'Online':'API cambiata'
  }catch{m.status='Non verificato'}
  return m.status
 }
@@ -155,8 +160,9 @@ export async function generate(m,photo,last,prompt,seconds,signal,progress){
  signal.throwIfAborted()
  const signature=await signSpace(m.id,signal)
  signal.throwIfAborted()
- progress('Invio della foto a '+m.name+'…')
- const first=await upload(m,photo.blob,signal,signature)
+ const image=m.output==='Image'
+ progress((image?'Invio della descrizione a ':'Invio della foto a ')+m.name+'…')
+ const first=image?null:await upload(m,photo.blob,signal,signature)
  const end=m.two?await upload(m,last.blob,signal,signature):null
  const data=m.build(first,prompt,seconds,photo,end)
  const call=m.api+'/call/'+m.endpoint
@@ -164,11 +170,20 @@ export async function generate(m,photo,last,prompt,seconds,signal,progress){
  if(!event_id)throw Error('Il modello non ha confermato la richiesta.')
  progress('In coda o in elaborazione. Lascia aperta la pagina.')
  const file=await result((await read(call+'/'+encodeURIComponent(event_id)+signature,{redirect:'error',signal})).body)
- const url=new URL(file?.video?.url||file?.url||'',m.api+'/')
- if(url.origin!==new URL(m.api).origin||!url.pathname.startsWith('/gradio_api/file='))throw Error('La demo non ha restituito un video scaricabile.')
- progress('Download del video…')
+ const url=new URL((image?file?.url:file?.video?.url||file?.url)||'',m.api+'/')
+ if(url.origin!==new URL(m.api).origin||!url.pathname.startsWith('/gradio_api/file='))throw Error('La demo non ha restituito un file scaricabile.')
+ progress(image?'Download dell’immagine…':'Download del video…')
  if(signature)url.searchParams.set('__sign',new URLSearchParams(signature).get('__sign'))
  const blob=await (await read(url,{redirect:'error',signal})).blob()
+ if(image){
+  const format={'image/webp':'webp','image/jpeg':'jpg','image/png':'png'}[blob.type]
+  if(!format||!blob.size||blob.size>16*1024*1024)throw Error('Formato o dimensione dell’immagine non validi.')
+  const bitmap=await createImageBitmap(blob).catch(()=>null)
+  if(!bitmap)throw Error('Immagine illeggibile. Apri la demo per riprovare.')
+  bitmap.close()
+  signal.throwIfAborted()
+  return {blob,format}
+ }
  if(!blob.size||await blob.slice(4,8).text()!=='ftyp')throw Error('Il file ricevuto non è un MP4 valido.')
  return blob
 }

@@ -1,10 +1,16 @@
 # Movia
 
-Webapp in italiano per trasformare una foto in un breve video usando le demo pubbliche Hugging Face ZeroGPU. Apri **[Movia](https://markreles7.github.io/movia/)** in Chrome per Android e scegli **⋮ → Aggiungi a schermata Home**.
+Webapp in italiano per creare un’immagine da testo o trasformare una foto in un breve video usando le demo pubbliche Hugging Face ZeroGPU. Apri **[Movia](https://markreles7.github.io/movia/)** in Chrome per Android e scegli **⋮ → Aggiungi a schermata Home**.
 
 [Piano di produzione e stato delle tappe](PIANO.md)
 
-## Prima prova
+## Creare un’immagine
+
+Apri [Crea → Immagine](https://markreles7.github.io/movia/#immagine), scrivi la descrizione o tocca **Suggerisci**. La traduzione in inglese è facoltativa. Premi **Genera immagine** e lascia la pagina aperta. La demo [FLUX.2 Klein 4B](https://huggingface.co/spaces/black-forest-labs/FLUX.2-klein-4B) riceve il testo senza foto e genera un’immagine quadrata di 1024 × 1024 pixel in quattro passaggi. La quota è condivisa con le richieste video.
+
+Usa **Scarica** per conservare il risultato. L’anteprima resta disponibile fino alla generazione successiva riuscita o alla chiusura o ricarica della pagina. Cambiando modalità, le bozze restano separate. **Interrompi attesa** ferma l’attesa nel browser. Il servizio può continuare a consumare quota.
+
+## Creare un video
 
 1. Scegli una foto o tocca **Usa esempio**.
 2. Descrivi il movimento, lascia **AUTO** e seleziona **2 sec**. Verifica la demo scelta sotto il menu.
@@ -32,7 +38,7 @@ In [Servizi](https://markreles7.github.io/movia/#servizi) Movia cerca demo pubbl
 
 ## Privacy
 
-GitHub Pages ospita i file statici. La generazione avviene sulla demo di terzi indicata. Quando avvii la richiesta, il browser le invia direttamente foto e testo. Usa solo immagini che puoi condividere. La libreria conserva i video nel browser, separatamente per ogni dispositivo e origine. Scarica i risultati per conservarli.
+GitHub Pages ospita i file statici. La generazione avviene sulla demo di terzi indicata. Quando avvii la richiesta, il browser le invia direttamente il testo e, per i video, le immagini scelte. Usa solo immagini che puoi condividere. La libreria conserva i video nel browser, separatamente per ogni dispositivo e origine. Scarica i risultati per conservarli.
 
 Puoi usare la modalità ospite. Per collegare facoltativamente un account gratuito, usa un token personale Fine-grained dedicato con privilegi minimi. Movia lo tiene nella memoria della pagina e lo invia a huggingface.co per verificare il profilo e richiedere un’autorizzazione temporanea per lo Space. Non pubblicare credenziali nel repository, nelle segnalazioni o nelle chat.
 

@@ -43,17 +43,12 @@ async function remote(text,signal){
  return result.join(' ')
 }
 
-export function setupTranslation($,count,toast){
- const prompt=$('#prompt'),dialog=$('#translation'),source=$('#italianText')
- const action=$('#translate'),restore=$('#restore'),consent=$('#consent')
+export function setupTranslation($,toast){
+ const dialog=$('#translation'),source=$('#italianText'),consent=$('#consent')
+ let prompt,action,restore,update
  const message=$('#translationStatus'),output=$('#englishText'),apply=$('#applyTranslation')
  const english=$('#englishPanel'),send=$('#sendTranslation')
- let original=null,controller
- const clear=()=>{
-  original=null
-  restore.hidden=true
-  action.hidden=false
- }
+ let controller
  const validate=()=>{
   const length=output.value.length
   $('#translationCount').textContent=length+' / '+prompt.maxLength
@@ -80,33 +75,48 @@ export function setupTranslation($,count,toast){
   source.textContent=''
  }
  $('#cancelTranslation').onclick=$('#closeTranslation').onclick=close
- restore.onclick=()=>{
-  prompt.value=original
-  clear()
-  count()
-  action.focus()
+ function bind(input,translate,reset,onChange){
+  const clear=()=>{
+   reset.value=''
+   reset.hidden=true
+   translate.hidden=false
+  }
+  reset.onclick=()=>{
+   input.value=reset.value
+   clear()
+   onChange()
+   translate.focus()
+  }
+  translate.onclick=()=>{
+   prompt=input
+   action=translate
+   restore=reset
+   update=onChange
+   open()
+  }
+  return clear
  }
  apply.onclick=()=>{
   if(apply.disabled)return
   if(prompt.value!==source.textContent){
    close()
-   toast('Il movimento è cambiato. Traduci di nuovo il testo aggiornato.')
+   toast('Il testo è cambiato. Traduci di nuovo il testo aggiornato.')
    return
   }
-  original=prompt.value
+  restore.value=prompt.value
   prompt.value=output.value
-  count()
+  update()
   action.hidden=true
   restore.hidden=false
   close()
   restore.focus()
  }
  output.oninput=validate
- action.onclick=async()=>{
+ async function open(){
   const text=prompt.value.trim()
   if(!text){
    prompt.focus()
-   toast('Prima scrivi il movimento in italiano.')
+   toast('Prima scrivi il testo in italiano.')
    return
   }
   controller=new AbortController()
@@ -155,5 +165,5 @@ export function setupTranslation($,count,toast){
    if(!signal.aborted)send.disabled=false
   }
  }
- return clear
+ return bind
 }
